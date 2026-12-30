@@ -12,7 +12,10 @@ load_dotenv()
 
 app = Flask(__name__)
 
-app.config["SQLALCHEMY_DATABASE_URI"] = os.environ.get("DATABASE_URL", "").replace("postgres://", "postgresql://", 1)
+database_url = os.environ.get("DATABASE_URL", "")
+if database_url.startswith(("postgres://", "postgresql://")):
+    database_url = "postgresql+psycopg2://" + database_url.split("://", 1)[1]
+app.config["SQLALCHEMY_DATABASE_URI"] = database_url
 app.secret_key = os.environ.get("SECRET_KEY")
 app.config.update(SESSION_COOKIE_SAMESITE="Lax", SESSION_COOKIE_SECURE=os.getenv("HTTPS_ONLY") == "1")
 socketio = SocketIO(app, async_mode="threading")
