@@ -1,6 +1,6 @@
 # Mislac
 
-[Try the GitHub Pages preview](https://official-sinario-saz.github.io/Mislac/). Preview messages stay in memory until the page reloads.
+[Open Mislac via GitHub Pages](https://official-sinario-saz.github.io/Mislac/). The entry page redirects to [Mislac on Render](https://mislac.onrender.com/). The free PostgreSQL instance expires on January 29, 2027.
 
 ## Live messaging
 
