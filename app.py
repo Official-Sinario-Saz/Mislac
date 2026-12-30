@@ -82,7 +82,7 @@ def home():
     user_id = session["user_id"]
     receiver_id = request.args.get("to", type=int)
 
-    contacts = User.query.filter(User.id != user_id)
+    contacts = db.session.query(User.id, User.username).filter(User.id != user_id)
     # Limit this filter to the four accounts used during the initial Render tests.
     if os.getenv("HIDE_DEPLOYMENT_TESTS") == "1":
         contacts = contacts.filter(~and_(
@@ -226,7 +226,8 @@ def handle_leave(data):
 def handle_send_message(data):
     try:
         sender_id = session.get("user_id")
-        if not sender_id or db.session.get(User, sender_id) is None:
+        sender = db.session.get(User, sender_id) if sender_id else None
+        if sender is None:
             emit("error", {"message": "Not authenticated"})
             return
 
@@ -274,9 +275,7 @@ def handle_send_message(data):
             created_at=datetime.now(timezone.utc),
         )
         db.session.add(new_message)
-        db.session.commit()
-
-        sender = db.session.get(User, sender_id)
+        db.session.flush()
         payload = {
             "id": new_message.id,
             "sender_id": new_message.sender_id,
@@ -286,6 +285,7 @@ def handle_send_message(data):
             "created_at": new_message.created_at.isoformat(),
         }
 
+        db.session.commit()
         socketio.emit("receive_message", payload, to=room)
 
     except Exception:
@@ -295,7 +295,8 @@ def handle_send_message(data):
 @socketio.on("load_history")
 def handle_load_history(data):
     user_id = session.get("user_id")
-    if not user_id or db.session.get(User, user_id) is None:
+    user = db.session.get(User, user_id) if user_id else None
+    if user is None:
         emit("error", {"message": "Not authenticated"})
         return
 
@@ -317,7 +318,8 @@ def handle_load_history(data):
         emit("error", {"message": "Room mismatch"})
         return
 
-    if db.session.get(User, other_id) is None:
+    other = db.session.get(User, other_id)
+    if other is None:
         emit("error", {"message": "Invalid receiver"})
         return
 
@@ -339,10 +341,7 @@ def handle_load_history(data):
         .all()
     )
 
-    user_ids = {m.sender_id for m in messages}
-    users_map = {
-        u.id: u.username for u in User.query.filter(User.id.in_(user_ids)).all()
-    } if user_ids else {}
+    users_map = {user.id: user.username, other.id: other.username}
 
     history = [
         {
@@ -360,6 +359,12 @@ def handle_load_history(data):
 
 with app.app_context():
     db.create_all()
+    # create_all skips indexes on tables that already exist.
+    db.session.execute(db.text(
+        "CREATE INDEX IF NOT EXISTS ix_message_participants_time "
+        "ON message (sender_id, receiver_id, created_at DESC, id DESC)"
+    ))
+    db.session.commit()
 
 if __name__ == "__main__":
     socketio.run(app, host="0.0.0.0", port=5000, debug=False)
