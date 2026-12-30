@@ -82,7 +82,15 @@ def home():
     user_id = session["user_id"]
     receiver_id = request.args.get("to", type=int)
 
-    users = User.query.filter(User.id != user_id).order_by(User.username).all()
+    contacts = User.query.filter(User.id != user_id)
+    # Limit this filter to the four accounts used during the initial Render tests.
+    if os.getenv("HIDE_DEPLOYMENT_TESTS") == "1":
+        contacts = contacts.filter(~and_(
+            User.id.in_((1, 2, 3, 4)),
+            User.username.startswith("MislacTest"),
+            User.email.endswith("@example.org"),
+        ))
+    users = contacts.order_by(User.username).all()
     if not receiver_id or receiver_id == user_id:
         return render_template(
             "main.html",
