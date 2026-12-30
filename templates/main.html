@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <title>Mislac</title>
+</head>
+<body>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <div class="flash-stack">
+          {% for category, message in messages %}
+            <div class="flash {{ category }}">{{ message }}</div>
+          {% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
+
+    {% if session.username %}
+    <div class="app">
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <div class="logo">Mis<span>lac</span></div>
+            </div>
+
+            <div class="sidebar-section-title">Direct Messages</div>
+
+            <input class="search" type="search" placeholder="Find a person" aria-label="Find a person">
+            <ul class="user-list">
+                {% for u in users or [] %}
+                    <li>
+                        <a href="{{ url_for('home', to=u.id) }}"
+                           class="{% if receiver_id == u.id %}active{% endif %}">
+                            <span class="avatar">{{ u.username[0]|upper }}</span>{{ u.username }}
+                        </a>
+                    </li>
+                {% else %}
+                    <li class="user-list-empty">No other users yet.</li>
+                {% endfor %}
+            </ul>
+
+            <div class="sidebar-footer">
+                <span class="username">{{ session.username }}</span>
+                <a class="logout" href="{{ url_for('logout') }}">Logout</a>
+            </div>
+        </aside>
+
+        <main class="chat-area">
+            {% if room_id and receiver_id %}
+                <header class="chat-header">
+                    <a class="back" href="/" aria-label="Direct messages">←</a>
+                    <span class="chat-header-avatar">{{ receiver_username[0]|upper }}</span>
+                    <span class="chat-header-name">{{ receiver_username }}</span>
+                </header>
+
+                <div id="messages" class="messages" role="log">
+                    <div class="empty">No messages yet. Say hi!</div>
+                </div>
+
+                <form id="chat-form" class="chat-form">
+                    <input type="text" id="message-input" aria-label="Message" maxlength="2000" placeholder="Message {{ receiver_username }}" autocomplete="off" required>
+                    <button type="submit">Send</button>
+                </form>
+
+                <input type="hidden" id="room-id" value="{{ room_id }}">
+                <input type="hidden" id="receiver-id" value="{{ receiver_id }}">
+
+                <script src="{{ url_for('static', filename='js/messages.js') }}"></script>
+                <script src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/4.7.2/socket.io.min.js"></script>
+                <script src="{{ url_for('static', filename='js/chat.js') }}"></script>
+            {% else %}
+                <div class="empty-state">
+                    <h2>Welcome to Mislac</h2>
+                    <p>Select a user from the sidebar to start a conversation.</p>
+                </div>
+            {% endif %}
+        </main>
+    </div>
+    {% else %}
+    <div class="landing">
+        <h1 class="landing-title">Mis<span>lac</span></h1>
+        <p class="landing-subtitle">Your place to talk and hang out.</p>
+        <div class="landing-actions">
+            <a class="btn" href="{{ url_for('register') }}">Get Started</a>
+            <a class="btn btn-secondary" href="{{ url_for('login') }}">Login</a>
+        </div>
+    </div>
+    {% endif %}
+
+    <script src="{{ url_for('static', filename='js/contacts.js') }}"></script>
+</body>
+</html>

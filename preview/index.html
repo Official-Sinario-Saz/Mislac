@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Mislac · Preview</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="app">
+        <aside class="sidebar">
+            <div class="sidebar-header"><div class="logo">Mis<span>lac</span></div></div>
+            <div class="sidebar-section-title">Direct messages</div>
+            <input class="search" type="search" placeholder="Find a person" aria-label="Find a person">
+            <ul class="user-list"></ul>
+            <div class="sidebar-footer">You · Preview</div>
+        </aside>
+        <main class="chat-area">
+            <header class="chat-header">
+                <a href="#contacts" class="back" aria-label="Direct messages">←</a>
+                <span class="chat-header-avatar"></span>
+                <span class="chat-header-name"></span>
+                <span class="preview">Local preview</span>
+            </header>
+            <div id="messages" class="messages" role="log"></div>
+            <form class="chat-form">
+                <input type="text" aria-label="Message" placeholder="Write a message" maxlength="2000" required autocomplete="off">
+                <button>Send</button>
+            </form>
+        </main>
+    </div>
+    <script src="contacts.js"></script>
+    <script src="messages.js"></script>
+    <script src="preview.js"></script>
+</body>
+</html>

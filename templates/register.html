@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <title>Register</title>
+</head>
+<body class="auth">
+    <main>
+        <div class="logo">Mis<span>lac</span></div>
+        <h1>Create your account</h1>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        {% for category, message in messages %}
+          <div class="flash {{ category }}">{{ message }}</div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+
+    <form action="{{ url_for('register') }}" method="post">
+    <label>
+        <input type="text" name="username" autocomplete="username" aria-label="Username" placeholder="Username" required>
+    </label>
+    <label>
+        <input type="email" name="email" autocomplete="email" aria-label="Email" placeholder="Email" required>
+    </label>
+    <label>
+        <input type="password" name="password" autocomplete="new-password" aria-label="Password" placeholder="Password" required>
+    </label>
+        <button type="submit">Register</button>
+    </form>
+
+    <p>Already have an account? <a href="{{ url_for("login") }}">Login</a></p>
+    </main>
+</body>
+</html>
